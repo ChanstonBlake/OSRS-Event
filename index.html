@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gielinor Gauntlet – Roll-a-Challenge Clan Event</title>
+<style>
+:root{--bg:#f4ecd8;--card:#fffaf0;--ink:#2b2114;--mut:#7a6a50;--line:#cdb98f;--acc:#8a5a00;--gold:#d9a400;--c0:#c0392b;--c1:#2874a6;--c2:#1e8449;--c3:#8e44ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1610;--card:#262017;--ink:#f0e6cf;--mut:#a89878;--line:#4a3d28;--acc:#e8b84a;--gold:#f0c020;--c0:#e5604f;--c1:#5aa9e0;--c2:#4cc07a;--c3:#b57fd6}}
+:root[data-theme="dark"]{--bg:#1b1610;--card:#262017;--ink:#f0e6cf;--mut:#a89878;--line:#4a3d28;--acc:#e8b84a;--gold:#f0c020}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Georgia,"Times New Roman",serif}
+.wrap{max-width:1050px;margin:0 auto;padding:14px}
+h1{margin:0;font-size:26px;color:var(--acc)}h2{margin:0 0 8px;font-size:17px;color:var(--acc)}
+.sub{color:var(--mut);margin:2px 0 12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.tm{border-top:6px solid var(--c0)}
+.cur{min-height:112px;border:2px dashed var(--line);border-radius:8px;padding:8px;margin:8px 0;background:var(--bg);font:14px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;justify-content:center}
+.cur.p3{border:3px solid #9aa5ad}.cur.p5{border:3px solid #d98c00}.cur.p10{border:3px solid #c0392b}
+.cur .big{font:700 17px/1.25 Georgia,serif}.tag{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--gold);color:#2b2114;font:700 12px system-ui,sans-serif}
+.btn{background:var(--acc);color:var(--card);border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font:700 14px system-ui,sans-serif;margin:2px 3px 2px 0}
+.btn.o{background:transparent;color:var(--acc);border:2px solid var(--acc)}.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0}.bw{flex:1;background:var(--bg);border-radius:7px}.bar{height:14px;border-radius:7px;min-width:3px}
+.log{max-height:200px;overflow-y:auto;font:13px/1.4 system-ui,sans-serif}.log div{padding:3px 0;border-bottom:1px dashed var(--line)}
+.hist{font:12px/1.4 system-ui,sans-serif;color:var(--mut);max-height:90px;overflow-y:auto}
+.sched{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;font-size:13px}.sched div{border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg)}.sched .now{border:2px solid var(--gold)}
+input[type=text]{border:2px solid var(--line);border-radius:6px;padding:5px;background:var(--bg);color:var(--ink);width:100%;font:700 16px Georgia,serif}
+input[type=range]{width:100%}ul{margin:4px 0;padding-left:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.imgs a{text-align:center;font:11px/1.2 system-ui,sans-serif;color:var(--mut);text-decoration:none;width:88px}.imgs img{display:block;margin:0 auto 2px;max-height:76px;max-width:84px;object-fit:contain;animation:pop .4s}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+</style></head><body><div class="wrap">
+<h1>🎲 Gielinor Gauntlet</h1>
+<p class="sub">Each team rolls <b>one</b> endgame challenge at a time and must beat it (or burn a skip) before rolling the next. 14 days, hardest bosses only.</p>
+
+<div class="card"><h2>📅 <span id="dayLbl"></span></h2><input type="range" id="day" min="1" max="14" value="1"><div id="spot" style="margin-top:6px"></div></div>
+
+<div class="teams" id="teams"></div>
+
+<div class="two" style="margin-top:12px">
+<div class="card"><h2>🏆 Standings</h2><div id="score"></div><button class="btn" id="copy">Copy for Discord</button><span id="cp" style="font-size:12px;color:var(--mut)"></span></div>
+<div class="card"><h2>📜 Event log</h2><div class="log" id="log"></div></div></div>
+
+<div class="card"><h2>⚙️ Setup</h2><button class="btn o" id="addT">+ Team</button><button class="btn o" id="delT">− Team</button><button class="btn o" id="reset">Reset event</button></div>
+
+<div class="card"><h2>🗓️ 14-day plan</h2><div class="sched" id="sched"></div></div>
+
+<div class="card"><h2>📋 Rules &amp; scoring</h2><ul>
+<li><b>Rolling:</b> a team rolls a random challenge (weighted: Veteran 4, Elite 3, Master 2, Legend 1) it hasn’t beaten yet. Only one challenge is active per team. No re-rolls except a skip.</li>
+<li><b>Points:</b> 1 pt (~5h), 3 pts (~6.5h), 5 pts (~8h), 10 pts (~10h). Each is a single feat, never a kill-count grind.</li>
+<li><b>Spotlight:</b> Week 1 = Boss Challenges ×1.5. Week 2 = RNG Drops &amp; Gear Challenges ×1.5. Locked in on the day you complete it.</li>
+<li><b>First finisher:</b> the first team to beat a given challenge gets +50%.</li>
+<li><b>Skips:</b> each team has 2 skips. A skip costs 2 pts and the challenge returns to the pool.</li>
+<li><b>Proof:</b> screenshot with RSN, equipment and the result in your team’s Discord thread. A mod verifies, then marks it here.</li>
+<li><b>Fair play:</b> no griefing, PKing or crashing other teams. Drops can’t be traded or bought.</li>
+<li><b>Tie-break:</b> most 10 pt challenges, then earliest last completion.</li>
+<li><b>Prizes:</b> 1st 50%, 2nd 30%, 3rd 20% of the pot, plus a random prize for anyone who contributed.</li></ul></div>
+<p class="sub">Progress saves in this browser. Check hours and requirements on the <a href="https://oldschool.runescape.wiki/" style="color:var(--acc)">OSRS Wiki</a> before the event.</p>
+</div>
+<script src="config.js"></script>
+<script>
+const COL=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'];
+const mk=n=>({name:n,cur:null,done:[],skips:CFG.skips});
+let S,rolling={};
+function load(){try{S=JSON.parse(localStorage.getItem(CFG.key))}catch(e){}if(!S||!S.teams)S={teams:CFG.teams.map(mk),day:1,claims:[]}}
+function save(){try{localStorage.setItem(CFG.key,JSON.stringify(S))}catch(e){}}
+const spot=d=>d<=CFG.week1Days?CFG.spot1:CFG.spot2;
+const mult=(c,d)=>spot(d).includes(c)?CFG.spotMult:1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function roll(k){const t=S.teams[k];if(t.cur!==null||rolling[k])return;
+const av=[];POOL.forEach((p,i)=>{if(!t.done.includes(i))for(let j=0;j<W[p[0]];j++)av.push(i)});if(!av.length)return;
+const pick=av[Math.random()*av.length|0];rolling[k]=1;let n=0;
+const iv=setInterval(()=>{const el=document.getElementById('cur'+k);if(el)el.innerHTML='<div class="big">🎲 '+esc(POOL[Math.random()*POOL.length|0][2])+'</div>';
+if(++n>14){clearInterval(iv);rolling[k]=0;t.cur=pick;S.claims.push({team:k,id:pick,day:S.day,pts:0,roll:1});render()}},70)}
+function done(k){const t=S.teams[k],id=t.cur;if(id===null)return;const p=POOL[id];const first=!S.claims.some(c=>c.id===id&&!c.skip&&!c.roll);
+const pts=Math.round(p[0]*mult(p[1],S.day)*(first?CFG.firstBonus:1)*10)/10;S.claims.push({team:k,id,day:S.day,pts,first});t.done.push(id);t.cur=null;render()}
+function skip(k){const t=S.teams[k];if(t.cur===null||t.skips<1)return;t.skips--;S.claims.push({team:k,id:t.cur,day:S.day,pts:-CFG.skipCost,skip:1});t.cur=null;render()}
+function undo(k){const t=S.teams[k];let i=-1;S.claims.forEach((c,j)=>{if(c.team===k&&!c.skip&&!c.roll)i=j});if(i<0)return;const c=S.claims.splice(i,1)[0];t.done=t.done.filter(x=>x!==c.id);if(t.cur!==null)t.cur=null;t.cur=c.id;render()}
+function scores(){return S.teams.map((t,k)=>{const cs=S.claims.filter(c=>c.team===k&&!c.roll);return{pts:Math.round(cs.reduce((a,c)=>a+c.pts,0)*10)/10,n:cs.filter(c=>!c.skip).length,tens:cs.filter(c=>!c.skip&&POOL[c.id][0]==10).length}})}
+const WIKI='https://oldschool.runescape.wiki/',API=WIKI+'api.php?action=query&format=json&origin=*';
+let IC={};try{IC=JSON.parse(localStorage.getItem('wikiimg'))||{}}catch(e){}
+async function wq(extra,t){const r=await fetch(API+extra+'&titles='+encodeURIComponent(t));const j=await r.json();return Object.values(j.query.pages)[0]}
+async function wikiImg(t){if(IC[t])return IC[t];let u=null;
+try{const p=await wq('&prop=pageimages&piprop=thumbnail&pithumbsize=200',t);u=p.thumbnail&&p.thumbnail.source}catch(e){}
+if(!u)try{const p=await wq('&prop=imageinfo&iiprop=url&iiurlwidth=200','File:'+t.replace(/ /g,'_')+'.png');const ii=p.imageinfo&&p.imageinfo[0];u=ii&&(ii.thumburl||ii.url)}catch(e){}
+if(u){IC[t]=u;try{localStorage.setItem('wikiimg',JSON.stringify(IC))}catch(e){}}return u||null}
+function fillImgs(k){const t=S.teams[k],el=document.getElementById('img'+k);if(!el||t.cur===null)return;
+(POOL[t.cur][3]||[]).slice(0,3).forEach(n=>{const a=document.createElement('a');a.href=WIKI+'w/'+encodeURIComponent(n.replace(/ /g,'_'));a.target='_blank';a.rel='noopener';a.style.display='none';el.appendChild(a);
+wikiImg(n).then(u=>{if(!u)return;const im=new Image();im.alt=n;im.onload=()=>{a.append(im,n);a.style.display='block'};im.src=u})})}
+function render(){const d=S.day;
+document.getElementById('day').value=d;document.getElementById('dayLbl').textContent='Day '+d+' of 14 (Week '+(d<=7?1:2)+')';
+document.getElementById('spot').innerHTML='Spotlight ×1.5: '+spot(d).map(c=>'<span class="tag">'+CATN[c]+'</span>').join(' ')+' &nbsp; First-finisher +50%';
+const sc=scores();
+document.getElementById('teams').innerHTML=S.teams.map((t,k)=>{const p=t.cur!==null?POOL[t.cur]:null;
+const cur=p?'<div class="cur p'+p[0]+'" id="cur'+k+'"><span><span class="tag">'+CATN[p[1]]+'</span> '+p[0]+' pts '+HRS[p[0]]+(mult(p[1],d)>1?' ⚡×'+CFG.spotMult+'':'')+'</span><div class="big">'+esc(p[2])+'</div><div class="imgs" id="img'+k+'"></div></div>':'<div class="cur" id="cur'+k+'"><span class="sub">No active challenge. Roll one!</span></div>';
+const hist=t.done.map(i=>esc(POOL[i][2])).join(' · ');
+return '<div class="card tm" style="border-top-color:'+COL[k]+'"><input type="text" maxlength="20" value="'+esc(t.name)+'" onchange="S.teams['+k+'].name=this.value;render()"><div class="sub" style="margin:4px 0">'+sc[k].pts+' pts · '+sc[k].n+' beaten · '+t.skips+' skips left</div>'+cur+
+'<button class="btn" '+(p||rolling[k]?'disabled':'')+' onclick="roll('+k+')">🎲 Roll</button><button class="btn" '+(p?'':'disabled')+' onclick="done('+k+')">✅ Complete</button><button class="btn o" '+(p&&t.skips?'':'disabled')+' onclick="skip('+k+')">Skip (−'+CFG.skipCost+')</button><button class="btn o" onclick="undo('+k+')">Undo last</button>'+(hist?'<div class="hist" style="margin-top:6px"><b>Beaten:</b> '+hist+'</div>':'')+'</div>'}).join('');
+const mx=Math.max(10,...sc.map(s=>s.pts));
+document.getElementById('score').innerHTML=S.teams.map((t,k)=>({t,k,s:sc[k]})).sort((a,b)=>b.s.pts-a.s.pts||b.s.tens-a.s.tens).map((o,i)=>'<div class="row"><span style="width:18px">'+['🥇','🥈','🥉'][i]+'</span><b style="width:90px;overflow:hidden;text-overflow:ellipsis">'+esc(o.t.name)+'</b><div class="bw"><div class="bar" style="width:'+Math.max(0,o.s.pts)/mx*100+'%;background:'+COL[o.k]+'"></div></div><b>'+o.s.pts+'</b></div>').join('');
+document.getElementById('log').innerHTML=S.claims.slice().reverse().map(c=>'<div>Day '+c.day+': <b style="color:'+COL[c.team]+'">'+esc(S.teams[c.team].name)+'</b> '+(c.roll?'rolled':c.skip?'skipped <b>−'+CFG.skipCost+'</b>':'beat')+' – '+esc(POOL[c.id][2])+(c.roll||c.skip?'':' <b>+'+c.pts+'</b>'+(c.first?' 🥇first':''))+'</div>').join('')||'<span class="sub">Nothing yet. Roll your first challenge!</span>';
+document.getElementById('sched').innerHTML=PLAN.map((p,i)=>'<div class="'+(i+1==d?'now':'')+'"><b>Day '+(i+1)+'</b><br>'+p+'</div>').join('');S.teams.forEach((t,k)=>{if(t.cur!==null)fillImgs(k)});save()}
+document.getElementById('day').oninput=e=>{S.day=+e.target.value;render()};
+document.getElementById('reset').onclick=()=>{if(confirm('Reset the whole event?')){S={teams:CFG.teams.map(mk),day:1,claims:[]};render()}};
+document.getElementById('addT').onclick=()=>{if(S.teams.length<4){S.teams.push(mk('Team '+(S.teams.length+1)));render()}};
+document.getElementById('delT').onclick=()=>{if(S.teams.length>2&&confirm('Remove the last team?')){const k=S.teams.length-1;S.claims=S.claims.filter(c=>c.team!==k);S.teams.pop();render()}};
+document.getElementById('copy').onclick=()=>{const sc=scores();const txt='**Gielinor Gauntlet – Day '+S.day+'/14**\n'+S.teams.map((t,k)=>({t,s:sc[k]})).sort((a,b)=>b.s.pts-a.s.pts).map((o,i)=>(i+1)+'. '+o.t.name+': '+o.s.pts+' pts ('+o.s.n+' beaten)'+(o.t.cur!==null?' – now: '+POOL[o.t.cur][2]:'')).join('\n');
+const m=document.getElementById('cp');try{navigator.clipboard.writeText(txt).then(()=>m.textContent=' Copied!',()=>m.textContent=' Copy blocked')}catch(e){m.textContent=' Copy blocked'}};
+load();render();
+</script></body></html>
